@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio Site - Base Design</title>
+<link rel="stylesheet" href="BaseDesign.css" />
+</head>
+<body>
+  <!-- 背景演出ダミー -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-orb bg-orb--1"></div>
+    <div class="bg-orb bg-orb--2"></div>
+    <div class="bg-orb bg-orb--3"></div>
+  </div>
+
+  <!-- ヘッダー -->
+  <header class="page-header">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-text">Portfolio / Base Design Spec</span>
+    </div>
+    <nav class="page-nav">
+      <a href="#overview">Overview</a>
+      <a href="#structure">Structure</a>
+      <a href="#components">Components</a>
+      <a href="#screens">Screens</a>
+      <a href="#state">State</a>
+      <a href="#libs">Libraries</a>
+      <a href="#impl">Implementation</a>
+      <a href="#routing">Routing</a>
+      <a href="#bg">Background FX</a>
+      <a href="#responsive">Responsive</a>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- 概要 -->
+    <section id="overview" class="section">
+      <div class="section-title">
+        <span class="section-index">01</span>
+        <h1>Overview</h1>
+      </div>
+      <div class="glass-card">
+        <p>
+          本ドキュメントは、自分自身のポートフォリオサイトのベース設計書です。
+          Node.js + React + TypeScript を基盤とした SPA で、ガラスモーフィズムと近未来感のあるUIを目指します。
+        </p>
+        <ul class="bullet">
+          <li>4ページ構成 (Home / Motorsport / Dev / Streamer)</li>
+          <li>SPA + React Router によるページ遷移</li>
+          <li>スクロールに応じた背景画像差し替え演出</li>
+          <li>画面下部に常時表示する共通メニュー</li>
+          <li>レスポンシブ (PC / Tablet / Smartphone) 対応</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ディレクトリ構成 -->
+    <section id="structure" class="section">
+      <div class="section-title">
+        <span class="section-index">02</span>
+        <h1>Directory Structure</h1>
+      </div>
+      <div class="glass-card">
+        <pre class="tree">
+/src
+├── /pages
+│   ├── /home          … ホームページ (Home.tsx, home.md)
+│   ├── /motorsport    … モータースポーツ (Motorsport.tsx, motorsport.md)
+│   ├── /dev           … 開発紹介 (Dev.tsx, dev.md)
+│   └── /streamer      … 配信紹介 (Streamer.tsx, streamer.md)
+│
+├── /components
+│   └── /common
+│       ├── BottomMenu.tsx         … 画面下部メニュー
+│       ├── ScrollBackground.tsx   … スクロール連動背景
+│       └── PageTransition.tsx     … ページ遷移演出
+│
+├── /hooks
+│   ├── useScrollProgress.ts       … スクロール量算出
+│   └── useImagePreloader.ts       … 背景画像プリロード
+│
+├── /contexts
+│   └── PageContext.tsx            … 現在ページ共有 (任意)
+│
+├── /styles
+│   ├── tokens.css                 … カラー/グラス変数
+│   └── globals.css
+│
+├── /assets
+│   ├── /home/img         (home_1.png, home_2.png, …)
+│   ├── /motorsport/img   (motorsport_1.png, …)
+│   ├── /dev/img          (dev_1.png, …)
+│   └── /streamer/img     (streamer_1.png, …)
+│
+├── /routes
+│   └── AppRouter.tsx
+│
+├── App.tsx
+└── main.tsx
+        </pre>
+      </div>
+    </section>
+
+    <!-- コンポーネント設計 -->
+    <section id="components" class="section">
+      <div class="section-title">
+        <span class="section-index">03</span>
+        <h1>Component Design</h1>
+      </div>
+      <div class="grid grid-2">
+        <div class="glass-card">
+          <h3>BottomMenu</h3>
+          <p>全ページ共通の下部メニュー。React Router の <code>useNavigate</code> でページ遷移を行う。</p>
+          <ul class="bullet">
+            <li>Props: <code>currentPath: string</code></li>
+            <li>子要素: 4つのアイコンボタン (Home / Car / &lt;/&gt; / Camera)</li>
+            <li>背景: 半透明 + ガラスモーフィズム + 両端半円</li>
+            <li>アイコン: 浮き出し表現 (シャドウ + ハイライト)</li>
+            <li>Hover演出: GSAP による微小スケール/グロー</li>
+          </ul>
+        </div>
+        <div class="glass-card">
+          <h3>ScrollBackground</h3>
+          <p>スクロール量に応じて 1 フレームずつ画像を切り替える背景レイヤ。</p>
+          <ul class="bullet">
+            <li>Props: <code>page: 'home' | 'motorsport' | 'dev' | 'streamer'</code></li>
+            <li>該当ディレクトリの <code>*_1.png ~ *_N.png</code> を順次表示</li>
+            <li>一定スクロール量ごとに index を加算 (動画的高速切替は行わない)</li>
+            <li>画像プリロードは <code>useImagePreloader</code> に委譲</li>
+          </ul>
+        </div>
+        <div class="glass-card">
+          <h3>PageTransition</h3>
+          <p>ルート変更時に GSAP でフェード/スライドを再生するラッパー。</p>
+          <ul class="bullet">
+            <li>Props: <code>children: ReactNode</code>, <code>routeKey: string</code></li>
+            <li>GSAP timeline で enter / leave を制御</li>
+            <li>過剰演出禁止: duration は短め (0.3〜0.5s)</li>
+          </ul>
+        </div>
+        <div class="glass-card">
+          <h3>Page Containers</h3>
+          <p>各ページ (<code>Home / Motorsport / Dev / Streamer</code>) は共通レイアウトをまとい、内部コンテンツのみ差し替える。</p>
+          <ul class="bullet">
+            <li>共通: <code>ScrollBackground</code> + <code>BottomMenu</code></li>
+            <li>個別: 見出し / プロフィール / 作品リスト等</li>
+            <li>該当 markdown (home.md 等) の内容に従って描画</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 画面設計 -->
+    <section id="screens" class="section">
+      <div class="section-title">
+        <span class="section-index">04</span>
+        <h1>Screen Design</h1>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="screen-mock">
+          <div class="screen-mock-title">Home</div>
+          <div class="screen-frame">
+            <div class="screen-bg">home_1 → home_N</div>
+            <div class="screen-content">
+              <div class="pill">Hero / Name</div>
+              <div class="pill">Bio</div>
+              <div class="pill">Links</div>
+            </div>
+            <div class="screen-bottom-menu">
+              <span class="mi">🏠</span><span class="mi">🚗</span><span class="mi">&lt;/&gt;</span><span class="mi">📷</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="screen-mock">
+          <div class="screen-mock-title">Motorsport</div>
+          <div class="screen-frame">
+            <div class="screen-bg">motorsport_1 → motorsport_N</div>
+            <div class="screen-content">
+              <div class="pill">Series / Team</div>
+              <div class="pill">Gallery</div>
+              <div class="pill">Results</div>
+            </div>
+            <div class="screen-bottom-menu">
+              <span class="mi">🏠</span><span class="mi">🚗</span><span class="mi">&lt;/&gt;</span><span class="mi">📷</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="screen-mock">
+          <div class="screen-mock-title">Dev</div>
+          <div class="screen-frame">
+            <div class="screen-bg">dev_1 → dev_N</div>
+            <div class="screen-content">
+              <div class="pill">Stack</div>
+              <div class="pill">Projects</div>
+              <div class="pill">GitHub</div>
+            </div>
+            <div class="screen-bottom-menu">
+              <span class="mi">🏠</span><span class="mi">🚗</span><span class="mi">&lt;/&gt;</span><span class="mi">📷</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="screen-mock">
+          <div class="screen-mock-title">Streamer</div>
+          <div class="screen-frame">
+            <div class="screen-bg">streamer_1 → streamer_N</div>
+            <div class="screen-content">
+              <div class="pill">Channel</div>
+              <div class="pill">Schedule</div>
+              <div class="pill">Highlights</div>
+            </div>
+            <div class="screen-bottom-menu">
+              <span class="mi">🏠</span><span class="mi">🚗</span><span class="mi">&lt;/&gt;</span><span class="mi">📷</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 状態管理 -->
+    <section id="state" class="section">
+      <div class="section-title">
+        <span class="section-index">05</span>
+        <h1>State Management</h1>
+      </div>
+      <div class="glass-card">
+        <ul class="bullet">
+          <li>原則として React Hooks (<code>useState / useEffect / useMemo / useRef</code>) のみ。</li>
+          <li>スクロール位置・現在画像インデックスは <code>useScrollProgress</code> 内で <code>useRef + requestAnimationFrame</code> 管理。</li>
+          <li>背景画像プリロード状態は <code>useImagePreloader</code> 内 <code>useState</code> で保持。</li>
+          <li>ページ間で共有が必要な情報 (現在ページ / プリロード完了フラグ) が出てきた場合のみ <code>PageContext</code> (Context API) を導入。</li>
+          <li>Redux / Zustand / Jotai 等の追加ライブラリは禁止。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 使用ライブラリ -->
+    <section id="libs" class="section">
+      <div class="section-title">
+        <span class="section-index">06</span>
+        <h1>Libraries</h1>
+      </div>
+      <div class="grid grid-3">
+        <div class="glass-card lib-card">
+          <h3>React</h3>
+          <p>UI構築の中核。関数コンポーネント + Hooks。</p>
+        </div>
+        <div class="glass-card lib-card">
+          <h3>TypeScript</h3>
+          <p>型安全担保。<code>any</code> 禁止。</p>
+        </div>
+        <div class="glass-card lib-card">
+          <h3>React Router</h3>
+          <p>SPA ルーティング。4ページを切替。</p>
+        </div>
+        <div class="glass-card lib-card">
+          <h3>GSAP</h3>
+          <p>背景画像切替 / ページ遷移 / メニューhover のみに使用。</p>
+        </div>
+        <div class="glass-card lib-card">
+          <h3>Three.js</h3>
+          <p>背景演出用途のみ。複雑な3Dモデルは禁止。</p>
+        </div>
+        <div class="glass-card lib-card">
+          <h3>Vite (想定)</h3>
+          <p>開発サーバ・ビルド。CSS Framework は追加しない。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 実装方針 -->
+    <section id="impl" class="section">
+      <div class="section-title">
+        <span class="section-index">07</span>
+        <h1>Implementation Policy</h1>
+      </div>
+      <div class="glass-card">
+        <ul class="bullet">
+          <li>主要関数には処理概要の日本語コメントを記載する。</li>
+          <li><code>any</code> 型は使用しない。Props / State / Hooks 返り値全て明示的に型定義する。</li>
+          <li>UI は責務分離: ページ単位コンポーネント / 共通コンポーネント / Hooks。</li>
+          <li>共通化可能なUI (メニュー・背景レイヤ等) はコンポーネント化。</li>
+          <li>過剰なアニメーションは避け、Apple風ミニマルな所作を意識。</li>
+          <li>Three.js は背景のグラデーション/パーティクル等、軽量演出のみ。</li>
+          <li>フロントエンド単体実装。バックエンド / API 実装は行わない。</li>
+          <li>CSS Framework (Tailwind 等) の自動導入は禁止。プレーン CSS / CSS Modules で実装。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ページ遷移設計 -->
+    <section id="routing" class="section">
+      <div class="section-title">
+        <span class="section-index">08</span>
+        <h1>Page Transition Design</h1>
+      </div>
+      <div class="glass-card">
+        <pre class="tree">
+&lt;BrowserRouter&gt;
+  &lt;PageTransition routeKey={location.pathname}&gt;
+    &lt;Routes&gt;
+      &lt;Route path="/"           element={&lt;Home /&gt;} /&gt;
+      &lt;Route path="/motorsport" element={&lt;Motorsport /&gt;} /&gt;
+      &lt;Route path="/dev"        element={&lt;Dev /&gt;} /&gt;
+      &lt;Route path="/streamer"   element={&lt;Streamer /&gt;} /&gt;
+    &lt;/Routes&gt;
+  &lt;/PageTransition&gt;
+  &lt;BottomMenu currentPath={location.pathname} /&gt;
+&lt;/BrowserRouter&gt;
+        </pre>
+        <ul class="bullet">
+          <li>遷移トリガ: <code>BottomMenu</code> のアイコン押下。</li>
+          <li>遷移演出: GSAP timeline で旧画面 fade-out → 新画面 fade-in (合計 0.5s 程度)。</li>
+          <li>遷移時に背景画像セットも切替 (<code>ScrollBackground</code> の <code>page</code> Prop が変わる)。</li>
+          <li>履歴管理は React Router 標準 (ブラウザ戻る/進む対応)。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 背景演出設計 -->
+    <section id="bg" class="section">
+      <div class="section-title">
+        <span class="section-index">09</span>
+        <h1>Background Effect Design</h1>
+      </div>
+      <div class="grid grid-2">
+        <div class="glass-card">
+          <h3>スクロール連動画像差し替え</h3>
+          <ul class="bullet">
+            <li>各ページのディレクトリ <code>/assets/{page}/img</code> 内の <code>{page}_1.png 〜 {page}_N.png</code> を index 順に表示。</li>
+            <li>スクロール量 / 閾値 (例: 100px) で次の index に切替。</li>
+            <li>切替は GSAP の crossfade (短時間) を用い、動画的高速切替は禁止。</li>
+            <li>初回マウント時に <code>useImagePreloader</code> で全画像をプリロード。</li>
+          </ul>
+        </div>
+        <div class="glass-card">
+          <h3>Three.js レイヤ</h3>
+          <ul class="bullet">
+            <li>背景画像の上に薄いガラス感を付与するレイヤとしてのみ使用。</li>
+            <li>軽量シェーダ / パーティクル程度に留め、複雑な 3D モデルは読み込まない。</li>
+            <li>requestAnimationFrame と同期し、ページ非表示時は停止 (パフォーマンス配慮)。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="glass-card">
+        <h3>命名規則</h3>
+        <p><code>{directory}_{index}.png</code> 例: <code>home_1.png</code>, <code>motorsport_3.png</code></p>
+        <p>index は 1 始まりの連番。歯抜けは想定しない。</p>
+      </div>
+    </section>
+
+    <!-- レスポンシブ設計 -->
+    <section id="responsive" class="section">
+      <div class="section-title">
+        <span class="section-index">10</span>
+        <h1>Responsive Design</h1>
+      </div>
+      <div class="grid grid-3">
+        <div class="glass-card device-card">
+          <div class="device device--pc"></div>
+          <h3>PC ( ≥ 1024px )</h3>
+          <ul class="bullet">
+            <li>BottomMenu: 横幅 480px / アイコン 4個 中央寄せ</li>
+            <li>背景画像: cover で全画面</li>
+            <li>コンテンツ: 最大幅 1200px センター</li>
+          </ul>
+        </div>
+        <div class="glass-card device-card">
+          <div class="device device--tablet"></div>
+          <h3>Tablet ( 640 - 1023px )</h3>
+          <ul class="bullet">
+            <li>BottomMenu: 横幅 80vw</li>
+            <li>余白を縮小し可読性を維持</li>
+            <li>フォントサイズ: PC比 90%</li>
+          </ul>
+        </div>
+        <div class="glass-card device-card">
+          <div class="device device--mobile"></div>
+          <h3>Smartphone ( ≤ 639px )</h3>
+          <ul class="bullet">
+            <li>BottomMenu: 横幅 92vw / safe-area-inset 対応</li>
+            <li>背景画像: 縦長クロップ</li>
+            <li>アイコン押下領域: 最小 44px 確保</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- BottomMenu プレビュー -->
+    <section class="section">
+      <div class="section-title">
+        <span class="section-index">11</span>
+        <h1>BottomMenu Preview</h1>
+      </div>
+      <div class="menu-preview">
+        <div class="bottom-menu">
+          <button class="menu-icon" title="home">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+          </button>
+          <button class="menu-icon" title="motorsport">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l2-5h14l2 5"/><path d="M3 13v5h18v-5"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>
+          </button>
+          <button class="menu-icon" title="dev">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/></svg>
+          </button>
+          <button class="menu-icon" title="streamer">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="14" height="10" rx="2"/><path d="M17 11l4-2v6l-4-2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <span>© Portfolio Base Design</span>
+    </footer>
+
+  </main>
+</body>
+</html>
