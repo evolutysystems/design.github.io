@@ -1,0 +1,36 @@
+/* =========================================================
+ * Design Tokens
+ * ガラスモーフィズム/近未来感を表現するためのカラー・効果変数。
+ * 各コンポーネントの CSS からは必ずこのトークンを参照する。
+ * ========================================================= */
+
+:root {
+  /* ---------- Color palette ---------- */
+  --color-bg:           #0a0e1a;
+  --color-bg-elevated:  #0f1426;
+  --color-text:         #f0f2f8;
+  --color-text-muted:   #a8b0c0;
+  --color-accent:       #7aa2ff;
+  --color-accent-soft:  rgba(122, 162, 255, 0.45);
+
+  /* ---------- Glass morphism ---------- */
+  --glass-bg:           rgba(255, 255, 255, 0.08);
+  --glass-bg-strong:    rgba(255, 255, 255, 0.16);
+  --glass-border:       rgba(255, 255, 255, 0.20);
+  --glass-highlight:    rgba(255, 255, 255, 0.45);
+  --glass-shadow:       0 8px 32px rgba(0, 0, 0, 0.35);
+  --glass-blur:         18px;
+  --glass-saturate:     140%;
+
+  /* ---------- Layout ---------- */
+  --content-max-width:    1200px;
+  --bottom-menu-height:   64px;
+  --bottom-menu-radius:   9999px;
+  --safe-inset-bottom:    env(safe-area-inset-bottom, 0px);
+
+  /* ---------- Motion ---------- */
+  --motion-fast:   0.25s;
+  --motion-base:   0.40s;
+  --motion-slow:   0.60s;
+  --ease-out:      cubic-bezier(0.22, 1, 0.36, 1);
+}

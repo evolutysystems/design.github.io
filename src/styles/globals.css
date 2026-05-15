@@ -1,0 +1,185 @@
+/* =========================================================
+ * Global Styles
+ * Reset, base typography, 及び共通コンポーネントのスタイル。
+ * (BottomMenu / ScrollBackground / PageTransition)
+ * ========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* =========================================================
+ * ScrollBackground
+ * 2 レイヤを GSAP で crossfade させて画像差し替えを行う。
+ * ========================================================= */
+.scroll-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--color-bg);
+}
+
+.scroll-background__layer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.scroll-background__layer--a {
+  opacity: 1;
+}
+
+.scroll-background__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 50% 100%,
+      rgba(10, 14, 26, 0.55) 0%,
+      rgba(10, 14, 26, 0.10) 60%,
+      transparent 100%);
+}
+
+/* =========================================================
+ * PageTransition
+ * fade-in を担うラッパー。
+ * ========================================================= */
+.page-transition {
+  position: relative;
+  min-height: 100vh;
+  padding-bottom: calc(
+    var(--bottom-menu-height) + 32px + var(--safe-inset-bottom)
+  );
+}
+
+/* =========================================================
+ * BottomMenu
+ * 半透明 + ガラスモーフィズム + 両端半円。
+ * ========================================================= */
+.bottom-menu-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(16px + var(--safe-inset-bottom));
+  display: flex;
+  justify-content: center;
+  z-index: 100;
+  pointer-events: none;
+}
+
+.bottom-menu {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 8px;
+  width: 480px;
+  height: var(--bottom-menu-height);
+  padding: 0 24px;
+  border-radius: var(--bottom-menu-radius);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.20),
+    rgba(255, 255, 255, 0.06)
+  );
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+.menu-icon {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text);
+  border-radius: 50%;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.24),
+    rgba(255, 255, 255, 0.04)
+  );
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 var(--glass-highlight);
+  transition: color var(--motion-fast) var(--ease-out);
+  will-change: transform;
+}
+
+.menu-icon.is-active {
+  color: var(--color-accent);
+  box-shadow:
+    0 4px 14px var(--color-accent-soft),
+    inset 0 1px 0 var(--glass-highlight);
+}
+
+/* =========================================================
+ * Responsive
+ * PC ≥1024px / Tablet 640-1023px / Mobile ≤639px
+ * ========================================================= */
+@media (max-width: 1023px) {
+  .bottom-menu {
+    width: 80vw;
+    max-width: 480px;
+  }
+}
+
+@media (max-width: 639px) {
+  .bottom-menu {
+    width: 92vw;
+    padding: 0 16px;
+  }
+  .menu-icon {
+    width: 44px;
+    height: 44px;
+  }
+}
